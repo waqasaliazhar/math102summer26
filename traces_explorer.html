@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quadratic Surfaces & Traces — MATH 102, LUMS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f9fb;color:#1a1a2e;min-height:100vh}
+header{background:#fff;border-bottom:1px solid #e8e8f0;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:36px;height:36px;background:#185FA5;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;letter-spacing:-0.5px}
+.logo-text{display:flex;flex-direction:column}
+.logo-title{font-size:14px;font-weight:600;color:#1a1a2e;line-height:1.2}
+.logo-sub{font-size:11px;color:#888;line-height:1.2}
+.header-badge{font-size:11px;background:#E6F1FB;color:#185FA5;padding:4px 10px;border-radius:20px;font-weight:500}
+main{max-width:860px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:22px;font-weight:600;color:#1a1a2e;margin-bottom:4px}
+.intro{font-size:14px;color:#666;margin-bottom:20px;line-height:1.6}
+.panel{background:#fff;border:1px solid #e8e8f0;border-radius:12px;padding:20px;margin-bottom:16px}
+.surface-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:500px){.surface-grid{grid-template-columns:repeat(2,1fr)}}
+.surf-btn{background:#f8f9fb;border:1px solid #e0e0ec;border-radius:8px;padding:9px 6px;font-size:12px;color:#555;cursor:pointer;text-align:center;transition:all .15s;font-family:inherit}
+.surf-btn:hover{border-color:#378ADD;color:#185FA5}
+.surf-btn.active{background:#E6F1FB;border-color:#378ADD;color:#0C447C;font-weight:600}
+.eq-display{background:#f8f9fb;border:1px solid #e8e8f0;border-radius:8px;padding:10px 16px;font-family:'Courier New',monospace;font-size:16px;color:#1a1a2e;margin-bottom:14px;text-align:center;letter-spacing:0.3px}
+.controls-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.ctrl-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px}
+label{font-size:12px;color:#666;font-weight:500}
+select{font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid #d8d8ec;background:#fff;color:#1a1a2e;width:100%;font-family:inherit;cursor:pointer}
+input[type=range]{width:100%;accent-color:#185FA5}
+.val-badge{font-size:12px;font-weight:600;color:#185FA5;background:#E6F1FB;padding:2px 9px;border-radius:20px;display:inline-block;min-width:40px;text-align:center}
+canvas{width:100%;height:320px;border-radius:10px;border:1px solid #e8e8f0;background:#f4f6fa;display:block;cursor:grab}
+canvas:active{cursor:grabbing}
+.canvas-hint{font-size:11px;color:#aaa;text-align:center;margin-top:5px}
+.trace-info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.trace-card{border-radius:8px;padding:9px 11px;border:1px solid transparent}
+.trace-card.xy{background:#E6F1FB;border-color:#B5D4F4}
+.trace-card.xz{background:#EAF3DE;border-color:#C0DD97}
+.trace-card.yz{background:#FAEEDA;border-color:#FAC775}
+.trace-card .tname{font-size:11px;font-weight:600;margin-bottom:2px}
+.trace-card.xy .tname{color:#0C447C}
+.trace-card.xz .tname{color:#27500A}
+.trace-card.yz .tname{color:#633806}
+.trace-card .tshape{font-size:12px;color:#555}
+.active-trace{font-size:12px;color:#555;text-align:center;margin-top:8px;padding:6px;background:#fff8f8;border-radius:6px;border:1px solid #fde0e0}
+.tab-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 16px;font-size:13px;border-radius:8px;border:1px solid #e0e0ec;background:#f8f9fb;cursor:pointer;color:#666;font-family:inherit;transition:all .15s;font-weight:500}
+.tab:hover{border-color:#378ADD;color:#185FA5}
+.tab.active{background:#E6F1FB;border-color:#378ADD;color:#0C447C;font-weight:600}
+h3{font-size:15px;font-weight:600;color:#1a1a2e;margin-bottom:8px}
+p,li{font-size:14px;color:#444;line-height:1.65}
+ul{margin-left:18px;margin-bottom:8px}
+li{margin-bottom:4px}
+.hint-box{background:#FAEEDA;border:1px solid #FAC775;border-radius:8px;padding:10px 14px;font-size:13px;color:#633806;line-height:1.6}
+.q-item{border:1px solid #e8e8f0;border-radius:8px;margin-bottom:8px;overflow:hidden}
+.q-header{padding:11px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#f8f9fb;transition:background .1s}
+.q-header:hover{background:#f0f4fc}
+.q-text{font-size:13px;font-weight:500;color:#1a1a2e}
+.q-arrow{font-size:18px;color:#aaa;transition:transform .2s;line-height:1}
+.q-arrow.open{transform:rotate(90deg)}
+.q-body{padding:12px 14px;display:none;border-top:1px solid #e8e8f0;background:#fff}
+.q-body.open{display:block}
+.options-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.opt-btn{background:#f8f9fb;border:1px solid #e0e0ec;border-radius:7px;padding:8px 13px;font-size:13px;color:#1a1a2e;cursor:pointer;text-align:left;transition:all .15s;font-family:inherit}
+.opt-btn:hover{border-color:#378ADD;background:#f0f6ff}
+.opt-btn.correct{background:#EAF3DE;border-color:#639922;color:#27500A;font-weight:500}
+.opt-btn.wrong{background:#FCEBEB;border-color:#E24B4A;color:#791F1F}
+.feedback{font-size:12px;margin-top:8px;padding:8px 12px;border-radius:7px;display:none;line-height:1.5}
+.feedback.show{display:block}
+.feedback.ok{background:#EAF3DE;color:#27500A;border:1px solid #C0DD97}
+.feedback.no{background:#FCEBEB;color:#791F1F;border:1px solid #F7C1C1}
+footer{text-align:center;padding:16px;font-size:11px;color:#bbb;border-top:1px solid #e8e8f0;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">M102</div>
+    <div class="logo-text">
+      <div class="logo-title">Quadratic Surfaces &amp; Traces</div>
+      <div class="logo-sub">LUMS · MATH 102 · Summer 2026</div>
+    </div>
+  </div>
+  <div class="header-badge">Interactive Notebook</div>
+</header>
+
+<main>
+  <h1>Visualizing Traces of Quadratic Surfaces</h1>
+  <p class="intro">A trace is the curve formed when a plane parallel to a coordinate plane slices a surface. Select a surface, choose a cutting plane, and drag the slider to move it. The red curve on the plot is the live trace.</p>
+
+  <div class="panel">
+    <h3 style="margin-bottom:10px">Choose a surface</h3>
+    <div class="surface-grid" id="surfGrid"></div>
+    <div class="eq-display" id="eqDisplay">x²/4 + y²/1 + z²/9 = 1</div>
+
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <label>Cutting plane</label>
+        <select id="tracePlane">
+          <option value="xy">z = c &nbsp;(horizontal, xy-plane)</option>
+          <option value="xz">y = c &nbsp;(xz-plane)</option>
+          <option value="yz">x = c &nbsp;(yz-plane)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Cut value &nbsp; c = <span class="val-badge" id="cVal">0.0</span></label>
+        <input type="range" id="cSlider" min="-3" max="3" step="0.5" value="0">
+      </div>
+    </div>
+
+    <canvas id="c3d"></canvas>
+    <div class="canvas-hint">Drag to rotate · Scroll to zoom</div>
+
+    <div class="trace-info" id="traceInfo"></div>
+    <div class="active-trace" id="traceLine">—</div>
+  </div>
+
+  <div class="panel">
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('what')">What are traces?</button>
+      <button class="tab" onclick="switchTab('how')">Algebraic reading</button>
+      <button class="tab" onclick="switchTab('q')">Check yourself</button>
+    </div>
+
+    <div id="tab-what">
+      <h3>Traces — slices of a surface</h3>
+      <p style="margin-bottom:8px">A <strong>trace</strong> is the curve you get when you slice a surface with a plane parallel to one of the coordinate planes. To find a trace algebraically, substitute the fixed value into the surface equation and simplify to standard form.</p>
+      <ul>
+        <li>Set <strong>z = c</strong> → cross-section in the <em>xy</em>-plane (horizontal slice)</li>
+        <li>Set <strong>y = c</strong> → cross-section in the <em>xz</em>-plane</li>
+        <li>Set <strong>x = c</strong> → cross-section in the <em>yz</em>-plane</li>
+      </ul>
+      <p>The shape of these traces is how we <em>identify</em> quadratic surfaces. Drag the slider above to move the cutting plane and watch the red trace curve change.</p>
+    </div>
+
+    <div id="tab-how" style="display:none">
+      <h3>Worked algebraic example</h3>
+      <div class="hint-box" id="algebraHint">Select a surface above to see a worked example.</div>
+    </div>
+
+    <div id="tab-q" style="display:none">
+      <div id="qBlock"></div>
+    </div>
+  </div>
+</main>
+
+<footer>MATH 102 · Calculus II · LUMS SBASSE · Summer 2026</footer>
+
+<script>
+const SURFACES=[
+  {id:'ellipsoid',name:'Ellipsoid',eq:'x²/4 + y² + z²/9 = 1',
+   fn:(x,y)=>{let v=1-x*x/4-y*y;return v<0?NaN:3*Math.sqrt(v)},
+   traces:{xy:(c)=>`x²/4 + y² = 1 − ${(c*c/9).toFixed(2)} → Ellipse`,xz:(c)=>`x²/4 + z²/9 = 1 − ${(c*c).toFixed(2)} → Ellipse`,yz:(c)=>`y² + z²/9 = 1 − ${(c*c/4).toFixed(2)} → Ellipse`},
+   shapes:{xy:'Ellipse',xz:'Ellipse',yz:'Ellipse'},
+   hint:'Set z = c into x²/4 + y² + z²/9 = 1:\n\nx²/4 + y² = 1 − c²/9\n\nThis is an ellipse when |c| < 3, a single point when |c| = 3, and empty when |c| > 3. All three families of traces are ellipses — a signature of the ellipsoid.',
+   questions:[
+     {q:'For an ellipsoid, what shape is the z = 0 trace?',opts:['Parabola','Ellipse','Hyperbola','Line'],ans:1,explain:'Setting z = 0 gives x²/4 + y² = 1, a standard ellipse.'},
+     {q:'As |c| increases toward 3, the horizontal trace of the ellipsoid…',opts:['Gets larger','Shrinks to a point','Becomes a hyperbola','Stays the same size'],ans:1,explain:'The ellipse x²/4 + y² = 1 − c²/9 shrinks as c² → 9, collapsing to a single point at c = ±3.'}
+   ]
+  },
+  {id:'ell-paraboloid',name:'Elliptic paraboloid',eq:'z = x²/4 + y²',
+   fn:(x,y)=>x*x/4+y*y,
+   traces:{xy:(c)=>c>=0?`x²/4 + y² = ${c.toFixed(1)} → Ellipse`:'No trace (z cannot be negative)',xz:(c)=>`z = x²/4 + ${(c*c).toFixed(2)} → Parabola (shifted up)`,yz:(c)=>`z = y² + ${(c*c/4).toFixed(2)} → Parabola (shifted up)`},
+   shapes:{xy:'Ellipse (z ≥ 0)',xz:'Parabola',yz:'Parabola'},
+   hint:'Set z = c: x²/4 + y² = c. For c > 0 this is an ellipse. For c = 0 it is a single point (the vertex). For c < 0 there is no real curve — the paraboloid only exists above the xy-plane.\n\nSet y = c: z = x²/4 + c², a parabola in the xz-plane shifted up by c².',
+   questions:[
+     {q:'What shape are traces in planes y = c for z = x²/4 + y²?',opts:['Ellipses','Circles','Parabolas','Hyperbolas'],ans:2,explain:'Setting y = c gives z = x²/4 + c², a parabola in the xz-plane shifted up by c².'},
+     {q:'For which values of c does the trace z = c exist on this paraboloid?',opts:['All real c','Only c = 0','c ≥ 0','Only c < 0'],ans:2,explain:'Since z = x²/4 + y² ≥ 0 always, z = c only has solutions when c ≥ 0.'}
+   ]
+  },
+  {id:'hyp-paraboloid',name:'Hyperbolic paraboloid',eq:'z = x²/4 − y²',
+   fn:(x,y)=>x*x/4-y*y,
+   traces:{xy:(c)=>`x²/4 − y² = ${c.toFixed(1)} → ${Math.abs(c)<0.1?'Pair of lines (c=0)':'Hyperbola'}`,xz:(c)=>`z = x²/4 − ${(c*c).toFixed(2)} → Parabola opening up`,yz:(c)=>`z = −y² + ${(c*c/4).toFixed(2)} → Parabola opening down`},
+   shapes:{xy:'Hyperbola',xz:'Parabola (up)',yz:'Parabola (down)'},
+   hint:'Set z = c: x²/4 − y² = c.\n• c ≠ 0: a hyperbola\n• c = 0: factors as (x/2 − y)(x/2 + y) = 0, two intersecting lines\n\nSet y = 0: z = x²/4 (opens up). Set x = 0: z = −y² (opens down). This explains the characteristic "saddle" shape.',
+   questions:[
+     {q:'The saddle z = x²/4 − y² opens upward along which axis?',opts:['y-axis','z-axis','x-axis','Both equally'],ans:2,explain:'Fix y = 0: z = x²/4, a parabola opening up. Fix x = 0: z = −y², opening down. So the upward opening direction is x.'},
+     {q:'What is the z = 0 trace of z = x²/4 − y²?',opts:['A circle','Two intersecting lines','An ellipse','A single point'],ans:1,explain:'0 = x²/4 − y² factors as (x/2 − y)(x/2 + y) = 0, giving two lines x = ±2y through the origin.'}
+   ]
+  },
+  {id:'cone',name:'Elliptic cone',eq:'z² = x²/4 + y²',
+   fn:(x,y)=>Math.sqrt(x*x/4+y*y),
+   traces:{xy:(c)=>`x²/4 + y² = ${(c*c).toFixed(2)} → ${Math.abs(c)<0.1?'Single point (apex)':'Ellipse'}`,xz:(c)=>`z² − x²/4 = ${(c*c).toFixed(2)} → Hyperbola`,yz:(c)=>`z² − y² = ${(c*c/4).toFixed(2)} → Hyperbola`},
+   shapes:{xy:'Ellipse (point at c=0)',xz:'Hyperbola',yz:'Hyperbola'},
+   hint:'Set z = c: x²/4 + y² = c². For c ≠ 0 this is an ellipse. For c = 0: x²/4 + y² = 0 has only the solution (0,0) — the apex of the cone.\n\nSet y = c: z² − x²/4 = c², a hyperbola in the xz-plane.',
+   questions:[
+     {q:'At the apex z = 0, the trace of z² = x²/4 + y² is…',opts:['A circle','An ellipse','A single point (0, 0)','Empty'],ans:2,explain:'Setting z = 0 gives x²/4 + y² = 0, forcing x = 0 and y = 0: a single point, the cone\'s apex.'},
+     {q:'Traces of the cone in planes y = c are…',opts:['Parabolas','Ellipses','Hyperbolas','Lines'],ans:2,explain:'Setting y = c gives z² = x²/4 + c², i.e. z² − x²/4 = c², a hyperbola in z and x.'}
+   ]
+  },
+  {id:'hyp1',name:'Hyperboloid (1 sheet)',eq:'x²/4 + y² − z²/9 = 1',
+   fn:(x,y)=>{let v=1-x*x/4-y*y;return 3*Math.sqrt(Math.max(0,v))},
+   traces:{xy:(c)=>`x²/4 + y² = 1 + ${(c*c/9).toFixed(2)} → Ellipse (always exists)`,xz:(c)=>`x²/4 − z²/9 = 1 − ${(c*c).toFixed(2)} → Hyperbola`,yz:(c)=>`y² − z²/9 = 1 − ${(c*c/4).toFixed(2)} → Hyperbola`},
+   shapes:{xy:'Ellipse (all c)',xz:'Hyperbola',yz:'Hyperbola'},
+   hint:'Set z = c: x²/4 + y² = 1 + c²/9.\n\nSince 1 + c²/9 > 0 for all real c, the trace is an ellipse for every value of c — the surface is connected (one piece, no gap). This contrasts with the two-sheeted hyperboloid.\n\nSet y = c: x²/4 − z²/9 = 1 − c², a hyperbola.',
+   questions:[
+     {q:'Unlike the ellipsoid, the 1-sheet hyperboloid has horizontal traces…',opts:['Only for small |c|','For all values of c','Only c = 0','Only c > 0'],ans:1,explain:'The trace z = c gives x²/4 + y² = 1 + c²/9, always positive, so an ellipse exists for every real c.'},
+     {q:'Vertical traces of x²/4 + y² − z²/9 = 1 are…',opts:['Ellipses','Parabolas','Hyperbolas','Circles'],ans:2,explain:'Setting y = c yields x²/4 − z²/9 = 1 − c², an equation of hyperbolic form in x and z.'}
+   ]
+  },
+  {id:'hyp2',name:'Hyperboloid (2 sheets)',eq:'z²/9 − x²/4 − y² = 1',
+   fn:(x,y)=>{let v=1+x*x/4+y*y;return 3*Math.sqrt(v)},
+   traces:{xy:(c)=>Math.abs(c)>3?`x²/4 + y² = ${(c*c/9-1).toFixed(2)} → Ellipse`:'No trace — inside the gap (|c| ≤ 3)',xz:(c)=>`z²/9 − x²/4 = 1 + ${(c*c).toFixed(2)} → Hyperbola`,yz:(c)=>`z²/9 − y² = 1 + ${(c*c/4).toFixed(2)} → Hyperbola`},
+   shapes:{xy:'Ellipse (|c|>3 only)',xz:'Hyperbola',yz:'Hyperbola'},
+   hint:'Set z = c: x²/4 + y² = c²/9 − 1.\n\nFor a real ellipse we need c²/9 − 1 > 0, i.e. |c| > 3. There are two separate sheets: one at z > 3 and one at z < −3. The region −3 < z < 3 contains no part of the surface.\n\nMove the slider and watch the trace disappear entirely in the middle range.',
+   questions:[
+     {q:'For z²/9 − x²/4 − y² = 1, the trace z = 0 gives…',opts:['An ellipse','A hyperbola','No real curve','A point'],ans:2,explain:'Setting z = 0: −x²/4 − y² = 1, so x²/4 + y² = −1. No real solution — the gap between sheets passes through z = 0.'},
+     {q:'The two sheets of this hyperboloid exist for…',opts:['|z| > 3','|z| < 3','All z','|z| = 3 only'],ans:0,explain:'The trace z = c requires c²/9 − 1 > 0, so |c| > 3. The two caps sit at z > 3 and z < −3.'}
+   ]
+  }
+];
+
+let activeSurf=0,traceAxis='xy',cVal=0;
+let renderer,scene,camera,surfaceMesh,traceMesh;
+let answered={};
+
+function buildSurfButtons(){
+  const g=document.getElementById('surfGrid');g.innerHTML='';
+  SURFACES.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='surf-btn'+(i===activeSurf?' active':'');
+    b.textContent=s.name;b.onclick=()=>{activeSurf=i;answered={};buildSurfButtons();updateAll()};
+    g.appendChild(b);
+  });
+}
+
+function initThree(){
+  const canvas=document.getElementById('c3d');
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(canvas.offsetWidth||820,320);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(45,(canvas.offsetWidth||820)/320,0.1,100);
+  camera.position.set(8,6,8);camera.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0xffffff,0.65));
+  const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(5,10,5);scene.add(dl);
+  scene.add(new THREE.AxesHelper(3.5));
+  let isDown=false,lastX=0,lastY=0,theta=0.8,phi=0.7,radius=14;
+  canvas.addEventListener('mousedown',e=>{isDown=true;lastX=e.clientX;lastY=e.clientY});
+  window.addEventListener('mousemove',e=>{
+    if(!isDown)return;
+    theta-=(e.clientX-lastX)*0.008;phi-=(e.clientY-lastY)*0.008;
+    phi=Math.max(0.1,Math.min(Math.PI/2-0.05,phi));lastX=e.clientX;lastY=e.clientY;
+    camera.position.set(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta));
+    camera.lookAt(0,0,0);
+  });
+  window.addEventListener('mouseup',()=>isDown=false);
+  canvas.addEventListener('wheel',e=>{
+    radius=Math.max(6,Math.min(22,radius+e.deltaY*0.02));
+    camera.position.set(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta));
+    camera.lookAt(0,0,0);
+  },{passive:true});
+  (function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)})();
+}
+
+function buildSurface(){
+  if(surfaceMesh){scene.remove(surfaceMesh);surfaceMesh.geometry.dispose();surfaceMesh.material.dispose()}
+  if(traceMesh){scene.remove(traceMesh);traceMesh.geometry.dispose();traceMesh.material.dispose()}
+  const s=SURFACES[activeSurf],N=60,range=4,verts=[],idx=[];
+  for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
+    const x=-range+2*range*i/N,y=-range+2*range*j/N;
+    let z=s.fn(x,y);if(isNaN(z)||!isFinite(z))z=NaN;
+    verts.push(x,isNaN(z)?0:Math.max(-5,Math.min(5,z)),y);
+  }
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const a=i*(N+1)+j,b=a+1,c=a+(N+1),d=c+1;
+    if([verts[3*a+1],verts[3*b+1],verts[3*c+1],verts[3*d+1]].every(v=>v!==0||true)){
+      idx.push(a,c,b);idx.push(b,c,d);
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  surfaceMesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:0x378ADD,transparent:true,opacity:0.52,side:THREE.DoubleSide}));
+  scene.add(surfaceMesh);buildTrace();
+}
+
+function buildTrace(){
+  if(traceMesh){scene.remove(traceMesh);traceMesh.geometry.dispose();traceMesh.material.dispose()}
+  const s=SURFACES[activeSurf],N=140,range=4,pts=[];
+  if(traceAxis==='xy'){
+    for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
+      const x=-range+2*range*i/N,y=-range+2*range*j/N;
+      const z=s.fn(x,y);if(!isNaN(z)&&Math.abs(z-cVal)<0.18)pts.push(new THREE.Vector3(x,cVal,y));
+    }
+  }else if(traceAxis==='xz'){
+    for(let i=0;i<=N;i++){
+      const x=-range+2*range*i/N,z=s.fn(x,cVal);
+      if(!isNaN(z)&&isFinite(z))pts.push(new THREE.Vector3(x,Math.max(-5,Math.min(5,z)),cVal));
+    }
+  }else{
+    for(let i=0;i<=N;i++){
+      const y=-range+2*range*i/N,z=s.fn(cVal,y);
+      if(!isNaN(z)&&isFinite(z))pts.push(new THREE.Vector3(cVal,Math.max(-5,Math.min(5,z)),y));
+    }
+  }
+  if(pts.length<2)return;
+  traceMesh=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xE24B4A,linewidth:3}));
+  scene.add(traceMesh);
+}
+
+function updateTraceInfo(){
+  const s=SURFACES[activeSurf];
+  document.getElementById('traceInfo').innerHTML=
+    [{key:'xy',label:'z = c (xy-plane)',cls:'xy'},{key:'xz',label:'y = c (xz-plane)',cls:'xz'},{key:'yz',label:'x = c (yz-plane)',cls:'yz'}]
+    .map(p=>`<div class="trace-card ${p.cls}"><div class="tname">${p.label}</div><div class="tshape">${s.shapes[p.key]}</div></div>`).join('');
+}
+
+function buildQuestions(){
+  const s=SURFACES[activeSurf];
+  const qb=document.getElementById('qBlock');
+  qb.innerHTML=`<h3 style="margin-bottom:12px">Questions on ${s.name}</h3>`;
+  s.questions.forEach((q,qi)=>{
+    const key=activeSurf+'_'+qi;
+    const div=document.createElement('div');div.className='q-item';
+    const hdr=document.createElement('div');hdr.className='q-header';
+    hdr.innerHTML=`<span class="q-text">Q${qi+1}: ${q.q}</span><span class="q-arrow" id="arr_${key}">›</span>`;
+    hdr.onclick=()=>{
+      const body=document.getElementById('qbody_'+key),arr=document.getElementById('arr_'+key);
+      const open=body.classList.contains('open');body.classList.toggle('open',!open);arr.classList.toggle('open',!open);
+    };
+    const body=document.createElement('div');body.className='q-body';body.id='qbody_'+key;
+    const ol=document.createElement('div');ol.className='options-list';
+    q.opts.forEach((opt,oi)=>{
+      const b=document.createElement('button');b.className='opt-btn';b.textContent=opt;
+      b.onclick=()=>{
+        if(answered[key]!==undefined)return;answered[key]=oi;
+        ol.querySelectorAll('.opt-btn').forEach((bb,ii)=>{if(ii===q.ans)bb.classList.add('correct');else if(ii===oi&&oi!==q.ans)bb.classList.add('wrong');});
+        const fb=document.getElementById('fb_'+key);
+        fb.textContent=(oi===q.ans?'Correct! ':'Not quite. ')+q.explain;
+        fb.className='feedback show '+(oi===q.ans?'ok':'no');
+      };
+      ol.appendChild(b);
+    });
+    const fb=document.createElement('div');fb.id='fb_'+key;fb.className='feedback';
+    body.appendChild(ol);body.appendChild(fb);div.appendChild(hdr);div.appendChild(body);qb.appendChild(div);
+  });
+}
+
+function switchTab(t){
+  ['what','how','q'].forEach(id=>{
+    document.getElementById('tab-'+id).style.display=id===t?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',['what','how','q'][i]===t);
+  });
+}
+
+function updateAll(){
+  const s=SURFACES[activeSurf];
+  document.getElementById('eqDisplay').textContent=s.eq;
+  document.getElementById('algebraHint').style.whiteSpace='pre-line';
+  document.getElementById('algebraHint').textContent=s.hint;
+  buildSurface();updateTraceInfo();buildQuestions();
+  document.getElementById('traceLine').innerHTML=`<strong style="color:#c0392b">Active trace:</strong> ${s.traces[traceAxis](cVal)}`;
+}
+
+document.getElementById('tracePlane').addEventListener('change',e=>{traceAxis=e.target.value;updateAll()});
+document.getElementById('cSlider').addEventListener('input',e=>{
+  cVal=parseFloat(e.target.value);
+  document.getElementById('cVal').textContent=cVal.toFixed(1);
+  buildSurface();
+  document.getElementById('traceLine').innerHTML=`<strong style="color:#c0392b">Active trace:</strong> ${SURFACES[activeSurf].traces[traceAxis](cVal)}`;
+});
+
+buildSurfButtons();initThree();updateAll();
+window.addEventListener('resize',()=>{
+  const c=document.getElementById('c3d');
+  renderer.setSize(c.offsetWidth,320);
+  camera.aspect=c.offsetWidth/320;camera.updateProjectionMatrix();
+});
+</script>
+</body>
+</html>
